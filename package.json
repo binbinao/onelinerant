@@ -1,0 +1,57 @@
+{
+  "name": "complaint-drama-mvp",
+  "version": "0.1.0",
+  "description": "一句话生成吐槽小短剧 - MVP版本",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest",
+    "test:coverage": "vitest --coverage",
+    "test:e2e": "vitest src/core/pipeline.e2e.test.ts",
+    "test:error": "vitest src/core/pipeline.error.test.ts",
+    "test:performance": "vitest src/core/pipeline.performance.test.ts",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "verify": "tsx scripts/verify-config.ts",
+    "health": "tsx scripts/health-check.ts",
+    "deploy": "bash scripts/deploy.sh",
+    "docker:build": "bash scripts/docker-build.sh",
+    "docker:run": "bash scripts/docker-run.sh",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f"
+  },
+  "keywords": [
+    "ai",
+    "video-generation",
+    "short-drama",
+    "hunyuan"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.18.2",
+    "fluent-ffmpeg": "^2.1.2",
+    "tencentcloud-sdk-nodejs": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.21",
+    "@types/fluent-ffmpeg": "^2.1.24",
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "eslint": "^8.56.0",
+    "tsx": "^4.7.1",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  }
+}

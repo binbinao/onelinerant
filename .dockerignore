@@ -1,0 +1,43 @@
+# 依赖和构建产物
+node_modules/
+dist/
+npm-debug.log*
+
+# 环境配置（敏感信息）
+.env
+.env.local
+.env.*.local
+
+# 媒体文件（运行时生成）
+*.mp4
+*.mp3
+*.wav
+*.png
+*.jpg
+*.jpeg
+output/
+temp/
+
+# 开发工具
+.git/
+.gitignore
+.vscode/
+.idea/
+*.md
+!README.md
+
+# 测试文件
+**/*.test.ts
+**/*.spec.ts
+coverage/
+.vitest/
+
+# OpenSpec 文档
+openspec/
+
+# 脚本
+scripts/
+
+# 杂项
+.DS_Store
+*.log

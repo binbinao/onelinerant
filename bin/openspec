@@ -1,0 +1,6 @@
+#!/bin/bash
+# OpenSpec command script
+# Add your openspec functionality here
+
+echo "OpenSpec command is ready!"
+echo "You can customize this script at: /data/workspace/onelinerant/bin/openspec"

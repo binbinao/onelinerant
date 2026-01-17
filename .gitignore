@@ -1,0 +1,15 @@
+node_modules/
+dist/
+*.log
+.env
+.env.local
+.env.*.local
+.DS_Store
+*.mp4
+*.mp3
+*.wav
+*.png
+*.jpg
+*.jpeg
+temp/
+output/

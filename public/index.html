@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一句话吐槽 · 生成短剧</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #1a1a24;
+      --text-primary: #f0f0f5;
+      --text-secondary: #8888a0;
+      --accent-primary: #ff6b6b;
+      --accent-secondary: #4ecdc4;
+      --accent-gradient: linear-gradient(135deg, #ff6b6b 0%, #feca57 50%, #4ecdc4 100%);
+      --border-color: #2a2a3a;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      background-image: 
+        radial-gradient(ellipse at top, rgba(255, 107, 107, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom, rgba(78, 205, 196, 0.1) 0%, transparent 50%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    /* Input Card */
+    .card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 24px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .input-group label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-group label::before {
+      content: '💢';
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 16px;
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 1rem;
+      resize: vertical;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.1);
+    }
+
+    textarea::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .char-count {
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent-gradient);
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(255, 107, 107, 0.3);
+    }
+
+    .submit-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Progress Section */
+    .progress-section {
+      display: none;
+    }
+
+    .progress-section.active {
+      display: block;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .progress-stage {
+      font-size: 1rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-stage::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      background: var(--accent-primary);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+
+    .progress-percent {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-secondary);
+    }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-secondary);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--accent-gradient);
+      border-radius: 4px;
+      transition: width 0.5s ease-out;
+      width: 0%;
+    }
+
+    .progress-tip {
+      margin-top: 16px;
+      padding: 12px;
+      background: var(--bg-secondary);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    /* Result Section */
+    .result-section {
+      display: none;
+    }
+
+    .result-section.active {
+      display: block;
+    }
+
+    .video-container {
+      width: 100%;
+      aspect-ratio: 9/16;
+      background: var(--bg-secondary);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .video-container video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .download-btn {
+      background: var(--accent-secondary);
+      color: white;
+    }
+
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(78, 205, 196, 0.3);
+    }
+
+    .retry-btn {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .retry-btn:hover {
+      background: var(--border-color);
+    }
+
+    /* Error Section */
+    .error-section {
+      display: none;
+    }
+
+    .error-section.active {
+      display: block;
+    }
+
+    .error-content {
+      text-align: center;
+      padding: 24px;
+    }
+
+    .error-icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    .error-message {
+      color: var(--accent-primary);
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: auto;
+      padding-top: 24px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    /* Loading animation */
+    .loading-dots {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .loading-dots span {
+      width: 6px;
+      height: 6px;
+      background: currentColor;
+      border-radius: 50%;
+      animation: loadingDot 1.4s infinite;
+    }
+
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes loadingDot {
+      0%, 80%, 100% { transform: scale(0); }
+      40% { transform: scale(1); }
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      body {
+        padding: 12px;
+      }
+      
+      .header h1 {
+        font-size: 1.5rem;
+      }
+      
+      .card {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1>一句话吐槽生成器</h1>
+      <p>把你的糟心事变成吐槽短剧 🎬</p>
+    </header>
+
+    <!-- Input Card -->
+    <div class="card" id="inputCard">
+      <div class="input-group">
+        <label for="complaintText">说出你的吐槽</label>
+        <textarea 
+          id="complaintText" 
+          placeholder="例如：老板又在群里@我加班..."
+          maxlength="200"
+        ></textarea>
+        <div class="char-count"><span id="charCount">0</span>/200</div>
+        <button class="submit-btn" id="submitBtn" type="button">
+          🎬 生成吐槽短剧
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Section -->
+    <div class="card progress-section" id="progressSection">
+      <div class="progress-header">
+        <span class="progress-stage" id="progressStage">准备中</span>
+        <span class="progress-percent" id="progressPercent">0%</span>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="progress-tip" id="progressTip">
+        🎨 AI 正在创作你的专属短剧，请稍候...
+      </div>
+    </div>
+
+    <!-- Result Section -->
+    <div class="card result-section" id="resultSection">
+      <div class="video-container">
+        <video id="videoPlayer" controls playsinline></video>
+      </div>
+      <div class="result-actions">
+        <button class="action-btn download-btn" id="downloadBtn">
+          📥 下载视频
+        </button>
+        <button class="action-btn retry-btn" id="retryBtn">
+          🔄 再来一个
+        </button>
+      </div>
+    </div>
+
+    <!-- Error Section -->
+    <div class="card error-section" id="errorSection">
+      <div class="error-content">
+        <div class="error-icon">😅</div>
+        <p class="error-message" id="errorMessage">生成失败，请重试</p>
+        <button class="action-btn retry-btn" id="errorRetryBtn">
+          🔄 重新尝试
+        </button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Powered by AI · 腾讯云混元大模型</p>
+    </footer>
+  </div>
+
+  <script>
+    // State
+    let currentTaskId = null;
+    let pollInterval = null;
+
+    // DOM Elements
+    const complaintText = document.getElementById('complaintText');
+    const charCount = document.getElementById('charCount');
+    const submitBtn = document.getElementById('submitBtn');
+    const inputCard = document.getElementById('inputCard');
+    const progressSection = document.getElementById('progressSection');
+    const progressStage = document.getElementById('progressStage');
+    const progressPercent = document.getElementById('progressPercent');
+    const progressBar = document.getElementById('progressBar');
+    const progressTip = document.getElementById('progressTip');
+    const resultSection = document.getElementById('resultSection');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const errorSection = document.getElementById('errorSection');
+    const errorMessage = document.getElementById('errorMessage');
+    const errorRetryBtn = document.getElementById('errorRetryBtn');
+
+    // Character count
+    complaintText.addEventListener('input', () => {
+      charCount.textContent = complaintText.value.length;
+    });
+
+    // Submit handler
+    submitBtn.addEventListener('click', async () => {
+      const text = complaintText.value.trim();
+      
+      if (!text) {
+        alert('请输入你的吐槽内容！');
+        complaintText.focus();
+        return;
+      }
+
+      await startGeneration(text);
+    });
+
+    // Retry handlers
+    retryBtn.addEventListener('click', resetToInput);
+    errorRetryBtn.addEventListener('click', resetToInput);
+
+    // Download handler
+    downloadBtn.addEventListener('click', () => {
+      if (currentTaskId) {
+        window.location.href = `/api/download/${currentTaskId}`;
+      }
+    });
+
+    // Start generation
+    async function startGeneration(text) {
+      try {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '生成中 <span class="loading-dots"><span></span><span></span><span></span></span>';
+
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+          throw new Error(data.error || '提交失败');
+        }
+
+        currentTaskId = data.taskId;
+        showProgress();
+        startPolling();
+
+      } catch (error) {
+        showError(error.message || '网络错误，请重试');
+      }
+    }
+
+    // Polling for status
+    function startPolling() {
+      if (pollInterval) clearInterval(pollInterval);
+      
+      pollInterval = setInterval(async () => {
+        try {
+          const response = await fetch(`/api/status/${currentTaskId}`);
+          const data = await response.json();
+
+          updateProgress(data);
+
+          if (data.status === 'completed') {
+            stopPolling();
+            showResult();
+          } else if (data.status === 'failed') {
+            stopPolling();
+            showError(data.error || '生成失败');
+          }
+        } catch (error) {
+          console.error('Polling error:', error);
+        }
+      }, 2000);
+    }
+
+    function stopPolling() {
+      if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+      }
+    }
+
+    // Update progress UI
+    function updateProgress(data) {
+      if (data.progress !== undefined) {
+        progressPercent.textContent = `${data.progress}%`;
+        progressBar.style.width = `${data.progress}%`;
+      }
+      
+      if (data.stage) {
+        progressStage.textContent = data.stage;
+        updateProgressTip(data.stage);
+      }
+    }
+
+    function updateProgressTip(stage) {
+      const tips = {
+        '处理用户输入': '📝 正在理解你的吐槽...',
+        '内容审核': '🔍 正在进行内容检查...',
+        '生成剧本': '✍️ AI 正在编写剧本...',
+        '生成画面': '🎨 正在绘制精美画面...',
+        '生成音频': '🎵 正在生成配音...',
+        '合成视频': '🎬 正在合成视频...',
+        '准备完成': '✨ 即将完成！'
+      };
+      progressTip.textContent = tips[stage] || '🎨 AI 正在创作你的专属短剧...';
+    }
+
+    // Show/Hide sections
+    function showProgress() {
+      inputCard.style.display = 'none';
+      progressSection.classList.add('active');
+      resultSection.classList.remove('active');
+      errorSection.classList.remove('active');
+      
+      // Reset progress
+      progressPercent.textContent = '0%';
+      progressBar.style.width = '0%';
+      progressStage.textContent = '准备中';
+    }
+
+    function showResult() {
+      progressSection.classList.remove('active');
+      resultSection.classList.add('active');
+      
+      // Load video
+      videoPlayer.src = `/api/download/${currentTaskId}`;
+    }
+
+    function showError(message) {
+      progressSection.classList.remove('active');
+      errorSection.classList.add('active');
+      errorMessage.textContent = message;
+    }
+
+    function resetToInput() {
+      stopPolling();
+      currentTaskId = null;
+      
+      inputCard.style.display = 'block';
+      progressSection.classList.remove('active');
+      resultSection.classList.remove('active');
+      errorSection.classList.remove('active');
+      
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '🎬 生成吐槽短剧';
+      complaintText.value = '';
+      charCount.textContent = '0';
+      videoPlayer.src = '';
+    }
+
+    // Keyboard submit
+    complaintText.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.ctrlKey) {
+        submitBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  complaint-drama:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: complaint-drama-app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      # 腾讯云配置（从 .env 文件读取）
+      - TENCENT_SECRET_ID=${TENCENT_SECRET_ID}
+      - TENCENT_SECRET_KEY=${TENCENT_SECRET_KEY}
+      - TENCENT_REGION=${TENCENT_REGION:-ap-beijing}
+      # 混元模型配置
+      - HUNYUAN_MODEL_SCRIPT=${HUNYUAN_MODEL_SCRIPT:-hunyuan-lite}
+      - HUNYUAN_MODEL_IMAGE=${HUNYUAN_MODEL_IMAGE:-hunyuan-image}
+      - HUNYUAN_MODEL_TTS=${HUNYUAN_MODEL_TTS:-hunyuan-tts}
+      - HUNYUAN_MODEL_MODERATION=${HUNYUAN_MODEL_MODERATION:-hunyuan-moderation}
+    volumes:
+      # 持久化输出目录（可选）
+      - ./output:/app/output
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# 可选：添加 Nginx 反向代理
+#  nginx:
+#    image: nginx:alpine
+#    container_name: complaint-drama-nginx
+#    restart: unless-stopped
+#    ports:
+#      - "80:80"
+#      - "443:443"
+#    volumes:
+#      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+#    depends_on:
+#      - complaint-drama
